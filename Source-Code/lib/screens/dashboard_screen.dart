@@ -8,6 +8,7 @@ import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
+import 'calendar_screen.dart';
 import 'gallery_screen.dart';
 import 'notifications_screen.dart';
 import 'updates_screen.dart';
@@ -55,6 +56,11 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              Container(
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
+                child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CalendarScreen())); }, icon: const Icon(Icons.calendar_month_outlined), color: AppColors.purple, tooltip: 'Calendar'),
+              ),
+              const SizedBox(width: 8),
               Container(
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
                 child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UpdatesScreen())); }, icon: const Icon(Icons.campaign_outlined), color: AppColors.purple, tooltip: 'Updates'),
