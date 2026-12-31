@@ -8,6 +8,7 @@ import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
+import 'admin_dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'gallery_screen.dart';
 import 'notifications_screen.dart';
@@ -163,6 +164,14 @@ class DashboardScreen extends StatelessWidget {
                 },
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Request'),
+              ),
+              const SizedBox(width: 8),
+              IconButton.filledTonal(
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()));
+                },
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                tooltip: 'Admin',
               ),
             ],
           ),
