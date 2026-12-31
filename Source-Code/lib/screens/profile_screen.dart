@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/user_role.dart';
 import '../services/role_service.dart';
@@ -215,6 +215,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: role.color,
                 tint: role.tint,
                 onTap: _openRoles,
+              ),
+              const SizedBox(height: 10),
+              _ActionTile(
+                icon: Icons.lock_reset_rounded,
+                title: 'Change password',
+                subtitle: 'Update your account password',
+                color: AppColors.purple,
+                tint: const Color(0xFFF0ECFF),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const ChangePasswordScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 28),
               Text('Contact details', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
