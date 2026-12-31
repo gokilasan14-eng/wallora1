@@ -1,7 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import 'activities_screen.dart';
-import 'home_screen.dart';
+import 'dashboard_screen.dart';
 import 'profile_screen.dart';
 import 'walls_screen.dart';
 
@@ -18,7 +18,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      HomeScreen(
+      DashboardScreen(
         onExploreWalls: () => setState(() => _selectedIndex = 1),
         onSeeActivities: () => setState(() => _selectedIndex = 2),
       ),
@@ -34,13 +34,13 @@ class _MainShellState extends State<MainShell> {
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
-          ),
-          NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard_rounded),
+            label: 'Dashboard',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.wallpaper_outlined),
+            selectedIcon: Icon(Icons.wallpaper_rounded),
             label: 'Walls',
           ),
           NavigationDestination(
