@@ -1,7 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'main_shell.dart';
+import 'welcome_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -61,7 +61,7 @@ class _SplashScreenState extends State<SplashScreen>
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 700),
-        pageBuilder: (context, animation, secondaryAnimation) => const MainShell(),
+        pageBuilder: (context, animation, secondaryAnimation) => const WelcomeScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
           return FadeTransition(
@@ -313,3 +313,4 @@ class _GlowBlob extends StatelessWidget {
     );
   }
 }
+
