@@ -14,7 +14,17 @@ class ProjectTrackingScreen extends StatefulWidget {
 }
 
 class _ProjectTrackingScreenState extends State<ProjectTrackingScreen> {
-  String _filter = 'All';
+  final _searchController = TextEditingController();
+  String _query = '';
+  String _status = 'All';
+  String _category = 'All';
+  String _location = 'All';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Color _statusColor(String status) {
     switch (status) {
@@ -100,7 +110,6 @@ class _ProjectTrackingScreenState extends State<ProjectTrackingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filters = ['All', ...ProjectStatuses.all];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Project Tracking')),
@@ -108,32 +117,75 @@ class _ProjectTrackingScreenState extends State<ProjectTrackingScreen> {
         child: ValueListenableBuilder<List<Project>>(
           valueListenable: ProjectService.instance.projects,
           builder: (context, projects, _) {
-            final visible = _filter == 'All' ? projects : projects.where((p) => p.status == _filter).toList();
+            final categories = ['All', ...{for (final p in projects) p.category}];
+            final locations = ['All', ...{for (final p in projects) p.location}];
+            final visible = projects.where((p) {
+              final q = _query.trim().toLowerCase();
+              final matchesQuery = q.isEmpty ||
+                  p.title.toLowerCase().contains(q) ||
+                  p.location.toLowerCase().contains(q) ||
+                  p.category.toLowerCase().contains(q) ||
+                  p.artist.toLowerCase().contains(q);
+              final matchesStatus = _status == 'All' || p.status == _status;
+              final matchesCategory = _category == 'All' || p.category == _category;
+              final matchesLocation = _location == 'All' || p.location == _location;
+              return matchesQuery && matchesStatus && matchesCategory && matchesLocation;
+            }).toList();
+
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               children: [
                 Text('Project status tracking', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
                 const SizedBox(height: 6),
-                Text('Track every art project from request to completion.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                Text('Search and filter art projects by name, location, category, and status.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
                 const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                TextField(
+                  controller: _searchController,
+                  onChanged: (v) => setState(() => _query = v),
+                  decoration: InputDecoration(
+                    hintText: 'Search by project name, location, category...',
+                    prefixIcon: const Icon(Icons.search_rounded, color: AppColors.purple),
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
                   children: [
-                    for (final f in filters)
-                      ChoiceChip(
-                        label: Text(f),
-                        selected: _filter == f,
-                        onSelected: (_) => setState(() => _filter = f),
-                        selectedColor: AppColors.purple,
-                        labelStyle: TextStyle(color: _filter == f ? Colors.white : AppColors.muted, fontWeight: FontWeight.w700),
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: AppColors.line),
-                        showCheckmark: false,
-                      ),
+                    Expanded(child: _FilterDropdown(label: 'Status', value: _status, items: ['All', ...ProjectStatuses.all], onChanged: (v) => setState(() => _status = v))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _FilterDropdown(label: 'Category', value: categories.contains(_category) ? _category : 'All', items: categories, onChanged: (v) => setState(() => _category = v))),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
+                _FilterDropdown(label: 'Location', value: locations.contains(_location) ? _location : 'All', items: locations, onChanged: (v) => setState(() => _location = v)),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() {
+                        _query = '';
+                        _status = 'All';
+                        _category = 'All';
+                        _location = 'All';
+                      });
+                    },
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 18),
+                    label: const Text('Clear filters'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('${visible.length} project${visible.length == 1 ? '' : 's'} found', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 12),
                 for (final project in visible) ...[
                   _ProjectCard(
                     project: project,
@@ -146,14 +198,42 @@ class _ProjectTrackingScreenState extends State<ProjectTrackingScreen> {
                 ],
                 if (visible.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 40),
-                    child: Center(child: Text('No projects in this status.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted))),
+                    padding: const EdgeInsets.only(top: 30),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          const Icon(Icons.search_off_rounded, color: AppColors.muted, size: 40),
+                          const SizedBox(height: 10),
+                          Text('No projects match your search.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                        ],
+                      ),
+                    ),
                   ),
               ],
             );
           },
         ),
       ),
+    );
+  }
+}
+
+class _FilterDropdown extends StatelessWidget {
+  const _FilterDropdown({required this.label, required this.value, required this.items, required this.onChanged});
+
+  final String label;
+  final String value;
+  final List<String> items;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      initialValue: items.contains(value) ? value : 'All',
+      isExpanded: true,
+      items: items.map((i) => DropdownMenuItem<String>(value: i, child: Text(i, overflow: TextOverflow.ellipsis))).toList(),
+      onChanged: (v) => onChanged(v ?? 'All'),
+      decoration: InputDecoration(labelText: label, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
     );
   }
 }
@@ -196,19 +276,41 @@ class _ProjectCard extends StatelessWidget {
                 Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)), child: Text(project.status, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700))),
               ],
             ),
-            const SizedBox(height: 12),
-            Row(
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                const Icon(Icons.person_outline_rounded, size: 15, color: AppColors.muted),
-                const SizedBox(width: 6),
-                Expanded(child: Text(project.artist, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted))),
-                const Icon(Icons.update_rounded, size: 15, color: AppColors.purple),
-                const SizedBox(width: 4),
-                Text('Tap to update', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600)),
+                _MetaPill(icon: Icons.category_outlined, label: project.category),
+                _MetaPill(icon: Icons.person_outline_rounded, label: project.artist),
               ],
             ),
+            const SizedBox(height: 10),
+            Text('Tap to update status', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600)),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: AppColors.purple),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.purpleDeep)),
+        ],
       ),
     );
   }
