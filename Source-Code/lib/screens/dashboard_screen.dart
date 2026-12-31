@@ -1,6 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../services/request_service.dart';
 import '../theme/app_theme.dart';
+import 'art_request_form_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -91,9 +93,27 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          Text('Project summary', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
-          const SizedBox(height: 4),
-          Text('Your community art project status', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Project summary', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    const SizedBox(height: 4),
+                    Text('Your community art project status', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                  ],
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ArtRequestFormScreen()));
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Request'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           GridView.count(
             crossAxisCount: 2,
@@ -145,31 +165,34 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          const _RequestTile(
-            title: 'Riverside Mural Proposal',
-            subtitle: 'Submitted by Maya Patel',
-            status: 'Pending',
-            statusColor: Color(0xFFF0A04B),
-            statusBg: Color(0xFFFFF4E8),
-            icon: Icons.brush_rounded,
-          ),
-          const SizedBox(height: 10),
-          const _RequestTile(
-            title: 'Youth Center Wall Refresh',
-            subtitle: 'Submitted by Community Team',
-            status: 'Approved',
-            statusColor: Color(0xFF2E9B7A),
-            statusBg: Color(0xFFEAF8F1),
-            icon: Icons.wallpaper_rounded,
-          ),
-          const SizedBox(height: 10),
-          const _RequestTile(
-            title: 'Harbor Brick Art Project',
-            subtitle: 'Submitted by Arun Kumar',
-            status: 'Completed',
-            statusColor: Color(0xFF4FA8D8),
-            statusBg: AppColors.blueSoft,
-            icon: Icons.auto_awesome_rounded,
+          ValueListenableBuilder(
+            valueListenable: RequestService.instance.requests,
+            builder: (context, requests, _) {
+              final items = requests.take(3).toList();
+              return Column(
+                children: [
+                  for (final r in items) ...[
+                    _RequestTile(
+                      title: r.title,
+                      subtitle: 'Submitted by ',
+                      status: r.status,
+                      statusColor: r.status == 'Approved'
+                          ? const Color(0xFF2E9B7A)
+                          : r.status == 'Completed'
+                              ? const Color(0xFF4FA8D8)
+                              : const Color(0xFFF0A04B),
+                      statusBg: r.status == 'Approved'
+                          ? const Color(0xFFEAF8F1)
+                          : r.status == 'Completed'
+                              ? AppColors.blueSoft
+                              : const Color(0xFFFFF4E8),
+                      icon: r.status == 'Completed' ? Icons.auto_awesome_rounded : Icons.brush_rounded,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
