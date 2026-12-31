@@ -57,16 +57,15 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
-                child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CalendarScreen())); }, icon: const Icon(Icons.calendar_month_outlined), color: AppColors.purple, tooltip: 'Calendar'),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
-                child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UpdatesScreen())); }, icon: const Icon(Icons.campaign_outlined), color: AppColors.purple, tooltip: 'Updates'),
-              ),
-              const SizedBox(width: 8),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _HeaderIconButton(icon: Icons.calendar_month_outlined, tooltip: 'Calendar', onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CalendarScreen())); }),
+              _HeaderIconButton(icon: Icons.campaign_outlined, tooltip: 'Updates', onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UpdatesScreen())); }),
               ValueListenableBuilder(
                 valueListenable: NotificationService.instance.notifications,
                 builder: (context, _, __) {
@@ -74,15 +73,7 @@ class DashboardScreen extends StatelessWidget {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Container(
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
-                        child: IconButton(
-                          onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())); },
-                          icon: const Icon(Icons.notifications_none_rounded),
-                          color: AppColors.purple,
-                          tooltip: 'Notifications',
-                        ),
-                      ),
+                      _HeaderIconButton(icon: Icons.notifications_none_rounded, tooltip: 'Notifications', onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())); }),
                       if (count > 0)
                         Positioned(
                           right: -2,
@@ -125,16 +116,17 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 const Text('Track projects, review requests, and keep your community walls active.', style: TextStyle(color: Color(0xFFFBEFF6), fontSize: 14, height: 1.45)),
                 const SizedBox(height: 18),
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     FilledButton(
                       onPressed: onExploreWalls,
                       style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.purpleDeep),
                       child: const Text('Explore walls'),
                     ),
-                    const SizedBox(width: 10),
                     TextButton(onPressed: onSeeActivities, style: TextButton.styleFrom(foregroundColor: Colors.white), child: const Text('See activities')),
-                    const Spacer(),
                     IconButton(
                       onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GalleryScreen())); },
                       icon: const Icon(Icons.photo_library_outlined, color: Colors.white),
@@ -146,9 +138,14 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
             children: [
-              Expanded(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -158,20 +155,25 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              FilledButton.tonalIcon(
-                onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ArtRequestFormScreen()));
-                },
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Request'),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filledTonal(
-                onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()));
-                },
-                icon: const Icon(Icons.admin_panel_settings_outlined),
-                tooltip: 'Admin',
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ArtRequestFormScreen()));
+                    },
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Request'),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AdminDashboardScreen()));
+                    },
+                    icon: const Icon(Icons.admin_panel_settings_outlined),
+                    tooltip: 'Admin',
+                  ),
+                ],
               ),
             ],
           ),
@@ -189,7 +191,7 @@ class DashboardScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 1.15,
+                childAspectRatio: 1.0,
                 children: [
                   _MetricCard(title: 'Total Art Projects', value: '', icon: Icons.palette_outlined, color: AppColors.purple, tint: const Color(0xFFF0ECFF), note: 'All projects', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
                   _MetricCard(title: 'Pending Requests', value: '', icon: Icons.hourglass_top_rounded, color: const Color(0xFFF0A04B), tint: const Color(0xFFFFF4E8), note: 'Needs review', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
@@ -238,6 +240,21 @@ class DashboardScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({required this.icon, required this.tooltip, required this.onTap});
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
+      child: IconButton(onPressed: onTap, icon: Icon(icon), color: AppColors.purple, tooltip: tooltip),
     );
   }
 }

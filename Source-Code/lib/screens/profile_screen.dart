@@ -3,8 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../models/user_role.dart';
 import '../services/role_service.dart';
 import '../theme/app_theme.dart';
+import 'activities_screen.dart';
 import 'edit_profile_screen.dart';
 import 'role_permissions_screen.dart';
+import 'settings_screen.dart';
+import 'walls_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -240,11 +243,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 28),
               Text('Community', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
               const SizedBox(height: 12),
-              const _ActionTile(icon: Icons.favorite_border_rounded, title: 'Saved walls', subtitle: 'Walls you want to revisit', color: Color(0xFFE97FA8), tint: AppColors.pinkSoft),
+              _ActionTile(icon: Icons.favorite_border_rounded, title: 'Saved walls', subtitle: 'Walls you want to revisit', color: const Color(0xFFE97FA8), tint: AppColors.pinkSoft, onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Saved Walls')), body: const WallsScreen()))); }),
               const SizedBox(height: 10),
-              const _ActionTile(icon: Icons.event_available_outlined, title: 'My activities', subtitle: 'Events you joined or plan to attend', color: AppColors.purple, tint: Color(0xFFF0ECFF)),
+              _ActionTile(icon: Icons.event_available_outlined, title: 'My activities', subtitle: 'Events you joined or plan to attend', color: AppColors.purple, tint: const Color(0xFFF0ECFF), onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(appBar: AppBar(title: const Text('My Activities')), body: const ActivitiesScreen()))); }),
               const SizedBox(height: 10),
-              const _ActionTile(icon: Icons.settings_outlined, title: 'Settings', subtitle: 'App preferences and notifications', color: AppColors.purpleDeep, tint: AppColors.lavender),
+              _ActionTile(icon: Icons.groups_outlined, title: 'Community guidelines', subtitle: 'How we create together respectfully', color: const Color(0xFF4FA8D8), tint: AppColors.blueSoft, onTap: () {
+                showDialog<void>(context: context, builder: (context) => AlertDialog(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  title: const Text('Community Guidelines', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                  content: const Text('Be respectful, keep walls welcoming, credit artists, ask before painting over work, and help keep community spaces safe and clean.', style: TextStyle(color: AppColors.muted, height: 1.5)),
+                  actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Got it'))],
+                ));
+              }),
+              const SizedBox(height: 10),
+              _ActionTile(icon: Icons.settings_outlined, title: 'Settings', subtitle: 'App preferences and notifications', color: AppColors.purpleDeep, tint: AppColors.lavender, onTap: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())); }),
             ],
           );
         },
