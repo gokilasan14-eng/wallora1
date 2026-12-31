@@ -1,20 +1,18 @@
-# Source-Code/
+﻿# Wallora
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+A clean, modern Flutter app for managing community art wall activities.
 
-```powershell
-cd Source-Code
+## What this app includes (Prompt 1 foundation)
+
+- Branded Wallora app shell with bottom navigation
+- Home screen with community overview, upcoming activities, and featured walls
+- Walls screen for browsing community art walls
+- Activities screen for discovering community events
+- Profile screen for member/community space
+
+## Run locally
+
+```bash
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter run
 ```
-
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-

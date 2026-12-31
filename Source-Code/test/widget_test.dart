@@ -1,13 +1,15 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:wallora/app.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('Wallora app shell renders navigation', (tester) async {
+    await tester.pumpWidget(const WalloraApp());
+
+    expect(find.text('Wallora'), findsWidgets);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Walls'), findsWidgets);
+    expect(find.text('Activities'), findsWidgets);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }
