@@ -1,5 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../models/user_role.dart';
+import '../services/role_service.dart';
 import '../theme/app_theme.dart';
 
 class WallsScreen extends StatelessWidget {
@@ -55,17 +57,52 @@ class WallsScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
         children: [
-          Text(
-            'Art Walls',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Find a wall and see where the community is creating.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          ValueListenableBuilder<UserRole>(
+            valueListenable: RoleService.instance.role,
+            builder: (context, role, _) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Art Walls',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                      if (role.can(AppPermission.manageWalls))
+                        FilledButton.icon(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Wall management tools are available for Admins.'), behavior: SnackBarBehavior.floating),
+                            );
+                          },
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Add wall'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Find a wall and see where the community is creating.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  ),
+                  if (!role.can(AppPermission.manageWalls)) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      role.can(AppPermission.createPosts)
+                          ? 'As an , you can share artwork on open walls.'
+                          : 'As a , you can explore and follow community walls.',
+                      style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 20),
           TextField(

@@ -1,5 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../models/user_role.dart';
+import '../services/role_service.dart';
 import '../theme/app_theme.dart';
 
 class ActivitiesScreen extends StatelessWidget {
@@ -13,17 +15,52 @@ class ActivitiesScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
         children: [
-          Text(
-            'Activities',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Join workshops, paint days, and community art events.',
-            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          ValueListenableBuilder<UserRole>(
+            valueListenable: RoleService.instance.role,
+            builder: (context, role, _) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Activities',
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
+                      if (role.can(AppPermission.manageActivities))
+                        FilledButton.icon(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Activity management tools are available for Admins.'), behavior: SnackBarBehavior.floating),
+                            );
+                          },
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: const Text('Create'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Join workshops, paint days, and community art events.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    role.can(AppPermission.manageActivities)
+                        ? 'Admin access: you can create and manage activities.'
+                        : role.can(AppPermission.createPosts)
+                            ? 'Artist access: you can join activities and share your art.'
+                            : 'Member access: you can explore and join community activities.',
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 20),
           const Wrap(
