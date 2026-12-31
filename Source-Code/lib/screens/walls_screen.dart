@@ -1,44 +1,53 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class WallsScreen extends StatelessWidget {
   const WallsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final walls = const [
       _WallItem(
         name: 'Riverside Community Wall',
         location: 'Riverside Park',
         description: 'A long riverside wall loved by local painters and families.',
         status: 'Open for art',
-        statusColor: Color(0xFF2E9B8F),
+        statusColor: AppColors.purple,
+        statusBg: Color(0xFFF0ECFF),
         contributors: 18,
+        gradient: [Color(0xFFE6DFFF), Color(0xFFF9E6EF)],
       ),
       _WallItem(
         name: 'Downtown Mural Lane',
         location: 'Market Street',
         description: 'A vibrant lane showcasing rotating community murals.',
         status: 'Activity soon',
-        statusColor: Color(0xFFF08C5A),
+        statusColor: Color(0xFFD86C95),
+        statusBg: AppColors.pinkSoft,
         contributors: 24,
+        gradient: [Color(0xFFFBE7F0), Color(0xFFE8F5FC)],
       ),
       _WallItem(
         name: 'Youth Center Canvas',
         location: 'Northside Youth Center',
-        description: 'A friendly space for young artists to collaborate.',
+        description: 'A friendly space for young artists to collaborate and learn.',
         status: 'Open for art',
-        statusColor: Color(0xFF2E9B8F),
+        statusColor: Color(0xFF4FA8D8),
+        statusBg: AppColors.blueSoft,
         contributors: 9,
+        gradient: [Color(0xFFE7F5FD), Color(0xFFF0ECFF)],
       ),
       _WallItem(
         name: 'Harbor Brick Wall',
         location: 'Harbor Walk',
         description: 'A seaside brick wall perfect for bold, colorful pieces.',
         status: 'Full',
-        statusColor: Color(0xFF8A8FA3),
+        statusColor: AppColors.muted,
+        statusBg: Color(0xFFF3F1F7),
         contributors: 32,
+        gradient: [Color(0xFFF1EDF7), Color(0xFFEAF7FD)],
       ),
     ];
 
@@ -50,29 +59,26 @@ class WallsScreen extends StatelessWidget {
             'Art Walls',
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Find a wall and see where the community is creating.',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted),
           ),
           const SizedBox(height: 20),
           TextField(
             decoration: InputDecoration(
               hintText: 'Search walls or locations',
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: colors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: colors.outlineVariant),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: colors.outlineVariant.withOpacity(0.6)),
+              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.purple),
+              suffixIcon: Container(
+                margin: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.lavender,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.tune_rounded, color: AppColors.purple, size: 20),
               ),
             ),
           ),
@@ -94,7 +100,9 @@ class _WallItem {
     required this.description,
     required this.status,
     required this.statusColor,
+    required this.statusBg,
     required this.contributors,
+    required this.gradient,
   });
 
   final String name;
@@ -102,24 +110,24 @@ class _WallItem {
   final String description;
   final String status;
   final Color statusColor;
+  final Color statusBg;
   final int contributors;
+  final List<Color> gradient;
 }
 
 class _WallCard extends StatelessWidget {
   const _WallCard({required this.wall});
-
   final _WallItem wall;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: colors.outlineVariant.withOpacity(0.5)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,17 +136,17 @@ class _WallCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 58,
-                height: 58,
+                width: 60,
+                height: 60,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [colors.primaryContainer, colors.tertiaryContainer],
+                    colors: wall.gradient,
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: Icon(Icons.wallpaper_rounded, color: colors.primary, size: 28),
+                child: const Icon(Icons.wallpaper_rounded, color: AppColors.purple, size: 28),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -149,20 +157,18 @@ class _WallCard extends StatelessWidget {
                       wall.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Icon(Icons.location_on_outlined,
-                            size: 15, color: colors.onSurfaceVariant),
+                        const Icon(Icons.location_on_outlined, size: 15, color: AppColors.muted),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             wall.location,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
                           ),
                         ),
                       ],
@@ -173,16 +179,12 @@ class _WallCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: wall.statusColor.withOpacity(0.12),
+                  color: wall.statusBg,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   wall.status,
-                  style: TextStyle(
-                    color: wall.statusColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(color: wall.statusColor, fontSize: 11, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -190,33 +192,29 @@ class _WallCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             wall.description,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-              height: 1.4,
-            ),
+            style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted, height: 1.45),
           ),
           const SizedBox(height: 14),
           Row(
             children: [
-              Icon(Icons.groups_outlined, size: 18, color: colors.primary),
-              const SizedBox(width: 6),
-              Text(
-                ' contributors',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurface,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(999)),
+                child: Row(
+                  children: [
+                    const Icon(Icons.groups_outlined, size: 16, color: AppColors.purple),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${wall.contributors} contributors',
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.purpleDeep),
+                    ),
+                  ],
                 ),
               ),
               const Spacer(),
-              Text(
-                'View details',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 2),
-              Icon(Icons.arrow_forward_rounded, size: 16, color: colors.primary),
+              const Text('View details', style: TextStyle(color: AppColors.purple, fontWeight: FontWeight.w700, fontSize: 13)),
+              const SizedBox(width: 4),
+              const Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.purple),
             ],
           ),
         ],

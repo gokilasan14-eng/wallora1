@@ -1,5 +1,7 @@
 ﻿import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
@@ -22,13 +24,17 @@ class HomeScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: colors.primaryContainer,
+                  gradient: const LinearGradient(
+                    colors: [AppColors.purple, AppColors.pink],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(Icons.palette_rounded, color: colors.primary),
+                child: const Icon(Icons.palette_rounded, color: Colors.white),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -39,22 +45,31 @@ class HomeScreen extends StatelessWidget {
                       'Wallora',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
                         letterSpacing: -0.2,
                       ),
                     ),
                     Text(
-                      'Community art, together.',
+                      'Where community art comes alive',
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
+                        color: AppColors.muted,
                       ),
                     ),
                   ],
                 ),
               ),
-              IconButton.filledTonal(
-                onPressed: () {},
-                icon: const Icon(Icons.notifications_none_rounded),
-                tooltip: 'Notifications',
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: IconButton(
+                  onPressed: () {},
+                  icon: const Icon(Icons.notifications_none_rounded),
+                  color: AppColors.purple,
+                  tooltip: 'Notifications',
+                ),
               ),
             ],
           ),
@@ -62,12 +77,19 @@ class HomeScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [colors.primary, const Color(0xFF8B7CF6)],
+              gradient: const LinearGradient(
+                colors: [AppColors.purple, Color(0xFFB07BE8), AppColors.pink],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.purple.withOpacity(0.22),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
+                    color: Colors.white.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
@@ -85,37 +107,37 @@ class HomeScreen extends StatelessWidget {
                       color: Colors.white,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
+                      letterSpacing: 0.7,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 const Text(
                   'Turn blank walls\ninto shared stories.',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w800,
-                    height: 1.2,
+                    height: 1.15,
                   ),
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Discover local art walls, join activities, and create with your community.',
+                  'Discover local art walls, join creative activities, and make something beautiful together.',
                   style: TextStyle(
-                    color: Color(0xFFEDEBFF),
+                    color: Color(0xFFFBEFF6),
                     fontSize: 14,
-                    height: 1.4,
+                    height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 Row(
                   children: [
                     FilledButton(
                       onPressed: onExploreWalls,
                       style: FilledButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: colors.primary,
+                        foregroundColor: AppColors.purpleDeep,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
                           vertical: 12,
@@ -123,11 +145,11 @@ class HomeScreen extends StatelessWidget {
                       ),
                       child: const Text('Explore walls'),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     TextButton(
                       onPressed: onSeeActivities,
                       style: TextButton.styleFrom(foregroundColor: Colors.white),
-                      child: const Text('See activities'),
+                      child: const Text('See activities  →'),
                     ),
                   ],
                 ),
@@ -135,19 +157,20 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 28),
-          _SectionHeader(
+          const _SectionHeader(
             title: 'At a glance',
-            subtitle: 'What\'s happening in your community',
+            subtitle: 'A little snapshot of your community',
           ),
           const SizedBox(height: 14),
-          Row(
-            children: const [
+          const Row(
+            children: [
               Expanded(
                 child: _StatCard(
                   icon: Icons.dashboard_rounded,
                   label: 'Art walls',
                   value: '12',
-                  color: Color(0xFF5B5FEF),
+                  color: AppColors.purple,
+                  tint: Color(0xFFF0ECFF),
                 ),
               ),
               SizedBox(width: 12),
@@ -156,7 +179,8 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.event_rounded,
                   label: 'Activities',
                   value: '5',
-                  color: Color(0xFF2E9B8F),
+                  color: Color(0xFFE97FA8),
+                  tint: AppColors.pinkSoft,
                 ),
               ),
               SizedBox(width: 12),
@@ -165,7 +189,8 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.groups_rounded,
                   label: 'Artists',
                   value: '48',
-                  color: Color(0xFFF08C5A),
+                  color: Color(0xFF4FA8D8),
+                  tint: AppColors.blueSoft,
                 ),
               ),
             ],
@@ -183,6 +208,8 @@ class HomeScreen extends StatelessWidget {
             time: 'Sat, Apr 5 · 9:00 AM',
             tag: 'Painting',
             icon: Icons.brush_rounded,
+            accent: AppColors.purple,
+            accentSoft: Color(0xFFF0ECFF),
           ),
           const SizedBox(height: 12),
           const _ActivityCard(
@@ -191,6 +218,8 @@ class HomeScreen extends StatelessWidget {
             time: 'Sun, Apr 6 · 4:00 PM',
             tag: 'Family',
             icon: Icons.draw_rounded,
+            accent: Color(0xFFE97FA8),
+            accentSoft: AppColors.pinkSoft,
           ),
           const SizedBox(height: 28),
           _SectionHeader(
@@ -203,14 +232,18 @@ class HomeScreen extends StatelessWidget {
             name: 'Riverside Community Wall',
             location: 'Riverside Park',
             status: 'Open for art',
-            statusColor: Color(0xFF2E9B8F),
+            statusColor: AppColors.purple,
+            statusBg: Color(0xFFF0ECFF),
+            gradient: [Color(0xFFE6DFFF), Color(0xFFF9E6EF)],
           ),
           const SizedBox(height: 12),
           const _WallPreviewCard(
             name: 'Downtown Mural Lane',
             location: 'Market Street',
             status: 'Activity soon',
-            statusColor: Color(0xFFF08C5A),
+            statusColor: Color(0xFFD86C95),
+            statusBg: AppColors.pinkSoft,
+            gradient: [Color(0xFFFBE7F0), Color(0xFFE8F5FC)],
           ),
         ],
       ),
@@ -245,6 +278,7 @@ class _SectionHeader extends StatelessWidget {
                 title,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
                 ),
               ),
               if (subtitle != null) ...[
@@ -252,7 +286,7 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: AppColors.muted,
                   ),
                 ),
               ],
@@ -260,7 +294,16 @@ class _SectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null)
-          TextButton(onPressed: onAction, child: Text(actionLabel!)),
+          TextButton(
+            onPressed: onAction,
+            child: Text(
+              actionLabel!,
+              style: const TextStyle(
+                color: AppColors.purple,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -272,12 +315,14 @@ class _StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    required this.tint,
   });
 
   final IconData icon;
   final String label;
   final String value;
   final Color color;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
@@ -285,19 +330,19 @@ class _StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withOpacity(0.5)),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: tint,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: color, size: 20),
           ),
@@ -306,13 +351,14 @@ class _StatCard extends StatelessWidget {
             value,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.w800,
+              color: AppColors.ink,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: AppColors.muted,
             ),
           ),
         ],
@@ -328,6 +374,8 @@ class _ActivityCard extends StatelessWidget {
     required this.time,
     required this.tag,
     required this.icon,
+    required this.accent,
+    required this.accentSoft,
   });
 
   final String title;
@@ -335,17 +383,18 @@ class _ActivityCard extends StatelessWidget {
   final String time;
   final String tag;
   final IconData icon;
+  final Color accent;
+  final Color accentSoft;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant.withOpacity(0.5)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [
@@ -353,10 +402,10 @@ class _ActivityCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: colors.primaryContainer,
+              color: accentSoft,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(icon, color: colors.primary),
+            child: Icon(icon, color: accent),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -370,20 +419,21 @@ class _ActivityCard extends StatelessWidget {
                         title,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
+                          horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: colors.secondaryContainer,
+                        color: accentSoft,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         tag,
                         style: TextStyle(
-                          color: colors.onSecondaryContainer,
+                          color: accent,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -395,19 +445,18 @@ class _ActivityCard extends StatelessWidget {
                 Text(
                   location,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
+                    color: AppColors.muted,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    Icon(Icons.schedule_rounded,
-                        size: 16, color: colors.primary),
+                    Icon(Icons.schedule_rounded, size: 15, color: accent),
                     const SizedBox(width: 6),
                     Text(
                       time,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.primary,
+                        color: accent,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -428,38 +477,41 @@ class _WallPreviewCard extends StatelessWidget {
     required this.location,
     required this.status,
     required this.statusColor,
+    required this.statusBg,
+    required this.gradient,
   });
 
   final String name;
   final String location;
   final String status;
   final Color statusColor;
+  final Color statusBg;
+  final List<Color> gradient;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.outlineVariant.withOpacity(0.5)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 58,
+            height: 58,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [colors.primaryContainer, colors.tertiaryContainer],
+                colors: gradient,
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
             ),
-            child: Icon(Icons.wallpaper_rounded, color: colors.primary),
+            child: const Icon(Icons.wallpaper_rounded, color: AppColors.purple),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -470,18 +522,21 @@ class _WallPreviewCard extends StatelessWidget {
                   name,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(Icons.location_on_outlined,
-                        size: 15, color: colors.onSurfaceVariant),
+                    const Icon(Icons.location_on_outlined,
+                        size: 15, color: AppColors.muted),
                     const SizedBox(width: 4),
-                    Text(
-                      location,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
+                    Expanded(
+                      child: Text(
+                        location,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.muted,
+                        ),
                       ),
                     ),
                   ],
@@ -492,7 +547,7 @@ class _WallPreviewCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.12),
+              color: statusBg,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
