@@ -7,6 +7,7 @@ import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
+import 'updates_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -53,7 +54,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               Container(
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
-                child: IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none_rounded), color: AppColors.purple),
+                child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UpdatesScreen())); }, icon: const Icon(Icons.campaign_outlined), color: AppColors.purple, tooltip: 'Updates'),
               ),
             ],
           ),
