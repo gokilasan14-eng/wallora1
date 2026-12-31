@@ -8,6 +8,7 @@ import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
+import 'gallery_screen.dart';
 import 'notifications_screen.dart';
 import 'updates_screen.dart';
 
@@ -126,6 +127,12 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     TextButton(onPressed: onSeeActivities, style: TextButton.styleFrom(foregroundColor: Colors.white), child: const Text('See activities')),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GalleryScreen())); },
+                      icon: const Icon(Icons.photo_library_outlined, color: Colors.white),
+                      tooltip: 'Gallery',
+                    ),
                   ],
                 ),
               ],
