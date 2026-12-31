@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/user_role.dart';
 import '../services/role_service.dart';
 import '../theme/app_theme.dart';
+import 'upload_artwork_screen.dart';
 
 class WallsScreen extends StatelessWidget {
   const WallsScreen({super.key});
@@ -83,6 +84,14 @@ class WallsScreen extends StatelessWidget {
                           },
                           icon: const Icon(Icons.add_rounded, size: 18),
                           label: const Text('Add wall'),
+                        )
+                      else if (role.can(AppPermission.createPosts))
+                        FilledButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UploadArtworkScreen()));
+                          },
+                          icon: const Icon(Icons.cloud_upload_outlined, size: 18),
+                          label: const Text('Upload art'),
                         ),
                     ],
                   ),
