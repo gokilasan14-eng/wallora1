@@ -1,0 +1,27 @@
+﻿import 'package:material_ui/material_ui.dart';
+
+import '../models/project.dart';
+
+class ProjectService {
+  ProjectService._();
+  static final ProjectService instance = ProjectService._();
+
+  final ValueNotifier<List<Project>> projects = ValueNotifier<List<Project>>([
+    Project(id: 'p1', title: 'Riverside Mural Proposal', location: 'Riverside Community Wall', artist: 'Maya Patel', status: ProjectStatuses.pending, updatedAt: DateTime(2026, 4, 1)),
+    Project(id: 'p2', title: 'Youth Center Wall Refresh', location: 'Youth Center Canvas', artist: 'Community Team', status: ProjectStatuses.approved, updatedAt: DateTime(2026, 4, 2)),
+    Project(id: 'p3', title: 'Downtown Color Lane', location: 'Downtown Mural Lane', artist: 'Arun Kumar', status: ProjectStatuses.inProgress, updatedAt: DateTime(2026, 4, 3)),
+    Project(id: 'p4', title: 'Harbor Brick Art Project', location: 'Harbor Brick Wall', artist: 'Sara Lee', status: ProjectStatuses.completed, updatedAt: DateTime(2026, 3, 28)),
+  ]);
+
+  void updateStatus(String id, String status) {
+    projects.value = [
+      for (final p in projects.value)
+        if (p.id == id)
+          Project(id: p.id, title: p.title, location: p.location, artist: p.artist, status: status, updatedAt: DateTime.now())
+        else
+          p,
+    ];
+  }
+
+  int count(String status) => projects.value.where((p) => p.status == status).length;
+}

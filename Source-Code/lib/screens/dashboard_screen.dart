@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/project_service.dart';
 import '../services/request_service.dart';
+import '../models/project.dart';
+import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
@@ -116,47 +119,28 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.15,
-            children: const [
-              _MetricCard(
-                title: 'Total Art Projects',
-                value: '24',
-                icon: Icons.palette_outlined,
-                color: AppColors.purple,
-                tint: Color(0xFFF0ECFF),
-                note: '+3 this month',
-              ),
-              _MetricCard(
-                title: 'Pending Requests',
-                value: '7',
-                icon: Icons.hourglass_top_rounded,
-                color: Color(0xFFF0A04B),
-                tint: Color(0xFFFFF4E8),
-                note: 'Needs review',
-              ),
-              _MetricCard(
-                title: 'Approved Requests',
-                value: '15',
-                icon: Icons.check_circle_outline_rounded,
-                color: Color(0xFF2E9B7A),
-                tint: Color(0xFFEAF8F1),
-                note: 'Ready to start',
-              ),
-              _MetricCard(
-                title: 'Completed Projects',
-                value: '12',
-                icon: Icons.task_alt_rounded,
-                color: Color(0xFF4FA8D8),
-                tint: AppColors.blueSoft,
-                note: 'Community wins',
-              ),
-            ],
+          ValueListenableBuilder(
+            valueListenable: ProjectService.instance.projects,
+            builder: (context, projects, _) {
+              final total = projects.length;
+              final pending = projects.where((p) => p.status == ProjectStatuses.pending).length;
+              final approved = projects.where((p) => p.status == ProjectStatuses.approved).length;
+              final completed = projects.where((p) => p.status == ProjectStatuses.completed).length;
+              return GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.15,
+                children: [
+                  _MetricCard(title: 'Total Art Projects', value: '', icon: Icons.palette_outlined, color: AppColors.purple, tint: const Color(0xFFF0ECFF), note: 'All projects', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
+                  _MetricCard(title: 'Pending Requests', value: '', icon: Icons.hourglass_top_rounded, color: const Color(0xFFF0A04B), tint: const Color(0xFFFFF4E8), note: 'Needs review', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
+                  _MetricCard(title: 'Approved Requests', value: '', icon: Icons.check_circle_outline_rounded, color: const Color(0xFF2E9B7A), tint: const Color(0xFFEAF8F1), note: 'Ready to start', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
+                  _MetricCard(title: 'Completed Projects', value: '', icon: Icons.task_alt_rounded, color: const Color(0xFF4FA8D8), tint: AppColors.blueSoft, note: 'Community wins', onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProjectTrackingScreen()))),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 28),
           Row(
@@ -202,7 +186,7 @@ class DashboardScreen extends StatelessWidget {
 }
 
 class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.title, required this.value, required this.icon, required this.color, required this.tint, required this.note});
+  const _MetricCard({required this.title, required this.value, required this.icon, required this.color, required this.tint, required this.note, this.onTap});
 
   final String title;
   final String value;
@@ -210,11 +194,12 @@ class _MetricCard extends StatelessWidget {
   final Color color;
   final Color tint;
   final String note;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.line)),
       child: Column(
@@ -236,6 +221,8 @@ class _MetricCard extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return card;
+    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(22), child: card);
   }
 }
 
