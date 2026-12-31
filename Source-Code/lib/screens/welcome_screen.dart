@@ -2,7 +2,7 @@
 
 import '../theme/app_theme.dart';
 import 'login_screen.dart';
-import 'main_shell.dart';
+import 'register_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -181,8 +181,8 @@ class WelcomeScreen extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () {
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute<void>(builder: (_) => const MainShell()),
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
                       );
                     },
                     style: FilledButton.styleFrom(
@@ -270,3 +270,4 @@ class _Dot extends StatelessWidget {
     );
   }
 }
+

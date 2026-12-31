@@ -1,7 +1,8 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'main_shell.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -320,9 +321,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text('New to Wallora? ', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
                     GestureDetector(
                       onTap: () {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute<void>(builder: (_) => const MainShell()),
-                          (route) => false,
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
                         );
                       },
                       child: const Text(
@@ -364,3 +364,4 @@ class _SocialButton extends StatelessWidget {
     );
   }
 }
+
