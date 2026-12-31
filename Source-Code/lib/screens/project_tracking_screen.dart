@@ -1,10 +1,11 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/project.dart';
 import '../models/user_role.dart';
 import '../services/project_service.dart';
 import '../services/role_service.dart';
 import '../theme/app_theme.dart';
+import 'project_team_screen.dart';
 
 class ProjectTrackingScreen extends StatefulWidget {
   const ProjectTrackingScreen({super.key});
@@ -192,7 +193,10 @@ class _ProjectTrackingScreenState extends State<ProjectTrackingScreen> {
                     color: _statusColor(project.status),
                     bg: _statusBg(project.status),
                     icon: _statusIcon(project.status),
-                    onTap: () => _changeStatus(project),
+                    onTap: () {
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ProjectTeamScreen(projectId: project.id)));
+                    },
+                    onStatusTap: () => _changeStatus(project),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -239,13 +243,14 @@ class _FilterDropdown extends StatelessWidget {
 }
 
 class _ProjectCard extends StatelessWidget {
-  const _ProjectCard({required this.project, required this.color, required this.bg, required this.icon, required this.onTap});
+  const _ProjectCard({required this.project, required this.color, required this.bg, required this.icon, required this.onTap, required this.onStatusTap});
 
   final Project project;
   final Color color;
   final Color bg;
   final IconData icon;
   final VoidCallback onTap;
+  final VoidCallback onStatusTap;
 
   @override
   Widget build(BuildContext context) {
@@ -286,7 +291,15 @@ class _ProjectCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text('Tap to update status', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600)),
+                        Row(
+              children: [
+                Expanded(child: Text(' team member assigned', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted))),
+                TextButton(onPressed: onStatusTap, child: const Text('Update status')),
+                const SizedBox(width: 4),
+                const Text('Team', style: TextStyle(color: AppColors.purple, fontWeight: FontWeight.w700, fontSize: 12)),
+                const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.purple),
+              ],
+            ),
           ],
         ),
       ),

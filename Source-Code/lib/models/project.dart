@@ -1,3 +1,15 @@
+﻿class TeamMember {
+  const TeamMember({
+    required this.name,
+    required this.role,
+    required this.responsibility,
+  });
+
+  final String name;
+  final String role; // Artist / Volunteer
+  final String responsibility;
+}
+
 class Project {
   Project({
     required this.id,
@@ -7,6 +19,7 @@ class Project {
     required this.category,
     required this.status,
     required this.updatedAt,
+    this.teamMembers = const [],
   });
 
   final String id;
@@ -16,6 +29,7 @@ class Project {
   final String category;
   final String status;
   final DateTime updatedAt;
+  final List<TeamMember> teamMembers;
 }
 
 class ProjectStatuses {
