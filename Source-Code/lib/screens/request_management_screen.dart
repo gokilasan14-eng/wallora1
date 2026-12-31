@@ -38,11 +38,11 @@ class RequestManagementScreen extends StatelessWidget {
   Future<void> _updateStatus(BuildContext context, ArtRequest request) async {
     final role = RoleService.instance.role.value;
     if (!role.can(AppPermission.manageActivities) && !role.can(AppPermission.manageWalls)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Only admins can update request status.'), behavior: SnackBarBehavior.floating));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Only admins can review requests.'), behavior: SnackBarBehavior.floating));
       return;
     }
 
-    final statuses = ['Pending', 'Approved', 'Completed', 'Rejected'];
+    final statuses = ['Pending', 'Approved', 'Rejected', 'Completed'];
     final selected = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.white,
@@ -56,7 +56,7 @@ class RequestManagementScreen extends StatelessWidget {
             children: [
               Center(child: Container(width: 44, height: 5, decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(999)))),
               const SizedBox(height: 20),
-              Text('Update status', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+              Text('Review request', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
               const SizedBox(height: 8),
               Text(request.title, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
               const SizedBox(height: 16),
@@ -65,6 +65,9 @@ class RequestManagementScreen extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(Icons.circle, size: 14, color: _statusColor(status)),
                   title: Text(status, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: (status == 'Approved' || status == 'Rejected')
+                      ? Text(status == 'Approved' ? 'Approve with a reason' : 'Reject with a reason', style: const TextStyle(fontSize: 12))
+                      : null,
                   trailing: request.status == status ? const Icon(Icons.check_rounded, color: AppColors.purple) : null,
                   onTap: () => Navigator.of(context).pop(status),
                 ),
@@ -75,7 +78,81 @@ class RequestManagementScreen extends StatelessWidget {
     );
 
     if (selected == null) return;
-    RequestService.instance.updateStatus(request.id, selected);
+
+    String? reason = request.reviewReason;
+    if (selected == 'Approved' || selected == 'Rejected') {
+      reason = await _askReason(context, selected, request.reviewReason);
+      if (reason == null) return; // cancelled
+    }
+
+    RequestService.instance.updateStatus(request.id, selected, reviewReason: reason);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Request ${selected.toLowerCase()}.'), behavior: SnackBarBehavior.floating));
+    }
+  }
+
+  Future<String?> _askReason(BuildContext context, String action, String? existingReason) async {
+    final controller = TextEditingController(text: existingReason ?? '');
+    final formKey = GlobalKey<FormState>();
+    String? result;
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Text('$action request', style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink)),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  action == 'Approved'
+                      ? 'Add a reason or note for approving this request.'
+                      : 'Please provide a reason for rejecting this request.',
+                  style: const TextStyle(color: AppColors.muted, height: 1.4),
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: controller,
+                  minLines: 3,
+                  maxLines: 4,
+                  validator: (value) {
+                    final v = (value ?? '').trim();
+                    if (v.isEmpty) return 'Reason is required';
+                    if (v.length < 5) return 'Please provide a clearer reason';
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Reason',
+                    hintText: action == 'Approved' ? 'Why is this request approved?' : 'Why is this request rejected?',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  result = controller.text.trim();
+                  Navigator.of(context).pop();
+                }
+              },
+              child: Text(action),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+    return result;
   }
 
   @override
@@ -111,7 +188,7 @@ class RequestManagementScreen extends StatelessWidget {
               children: [
                 Text('All submitted requests', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
                 const SizedBox(height: 6),
-                Text('Track the status of community art wall requests.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                Text('Review requests and track their current status.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
                 const SizedBox(height: 20),
                 for (final request in requests) ...[
                   _RequestCard(
@@ -175,6 +252,15 @@ class _RequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(request.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted, height: 1.45)),
+            if (request.reviewReason != null && request.reviewReason!.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: statusBg.withOpacity(0.6), borderRadius: BorderRadius.circular(12)),
+                child: Text('Reason: ${request.reviewReason}', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.ink, height: 1.4)),
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [

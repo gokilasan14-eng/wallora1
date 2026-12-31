@@ -39,7 +39,7 @@ class RequestService {
     requests.value = [request, ...requests.value];
   }
 
-  void updateStatus(String id, String status) {
+  void updateStatus(String id, String status, {String? reviewReason}) {
     requests.value = [
       for (final request in requests.value)
         if (request.id == id)
@@ -52,6 +52,7 @@ class RequestService {
             status: status,
             submittedBy: request.submittedBy,
             createdAt: request.createdAt,
+            reviewReason: reviewReason ?? request.reviewReason,
           )
         else
           request,

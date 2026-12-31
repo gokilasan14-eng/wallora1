@@ -1,4 +1,4 @@
-﻿class ArtRequest {
+class ArtRequest {
   ArtRequest({
     required this.id,
     required this.title,
@@ -8,6 +8,7 @@
     required this.status,
     required this.submittedBy,
     required this.createdAt,
+    this.reviewReason,
   });
 
   final String id;
@@ -18,4 +19,5 @@
   final String status;
   final String submittedBy;
   final DateTime createdAt;
+  final String? reviewReason;
 }
