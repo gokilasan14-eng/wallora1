@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/art_request.dart';
+import 'notification_service.dart';
 
 class RequestService {
   RequestService._();
@@ -37,13 +38,19 @@ class RequestService {
       createdAt: DateTime.now(),
     );
     requests.value = [request, ...requests.value];
+    NotificationService.instance.add(
+      title: 'New art wall request',
+      message: ' was submitted by  and is pending review.',
+      type: 'request',
+    );
   }
 
   void updateStatus(String id, String status, {String? reviewReason}) {
+    ArtRequest? updated;
     requests.value = [
       for (final request in requests.value)
         if (request.id == id)
-          ArtRequest(
+          (updated = ArtRequest(
             id: request.id,
             title: request.title,
             description: request.description,
@@ -53,9 +60,18 @@ class RequestService {
             submittedBy: request.submittedBy,
             createdAt: request.createdAt,
             reviewReason: reviewReason ?? request.reviewReason,
-          )
+          ))
         else
           request,
     ];
+    if (updated != null) {
+      if (status == 'Approved') {
+        NotificationService.instance.add(title: 'Request approved', message: '"" was approved. Reason: ', type: 'approval');
+      } else if (status == 'Rejected') {
+        NotificationService.instance.add(title: 'Request rejected', message: '"" was rejected. Reason: ', type: 'rejection');
+      } else {
+        NotificationService.instance.add(title: 'Request status updated', message: '"" is now .', type: 'request');
+      }
+    }
   }
 }

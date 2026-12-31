@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/notification_service.dart';
 import '../services/project_service.dart';
 import '../services/request_service.dart';
 import '../models/project.dart';
@@ -7,6 +8,7 @@ import 'project_tracking_screen.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
 import 'request_management_screen.dart';
+import 'notifications_screen.dart';
 import 'updates_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -55,6 +57,38 @@ class DashboardScreen extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
                 child: IconButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const UpdatesScreen())); }, icon: const Icon(Icons.campaign_outlined), color: AppColors.purple, tooltip: 'Updates'),
+              ),
+              const SizedBox(width: 8),
+              ValueListenableBuilder(
+                valueListenable: NotificationService.instance.notifications,
+                builder: (context, _, __) {
+                  final count = NotificationService.instance.unreadCount;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
+                        child: IconButton(
+                          onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())); },
+                          icon: const Icon(Icons.notifications_none_rounded),
+                          color: AppColors.purple,
+                          tooltip: 'Notifications',
+                        ),
+                      ),
+                      if (count > 0)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: AppColors.pink, shape: BoxShape.circle),
+                            constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                            child: Text('', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ],
           ),

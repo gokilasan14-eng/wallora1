@@ -1,6 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/update_post.dart';
+import 'notification_service.dart';
 
 class UpdateService {
   UpdateService._();
@@ -35,5 +36,10 @@ class UpdateService {
       createdAt: DateTime.now(),
     );
     posts.value = [post, ...posts.value];
+    NotificationService.instance.add(
+      title: 'New ',
+      message: title,
+      type: 'project',
+    );
   }
 }

@@ -1,6 +1,7 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/project.dart';
+import 'notification_service.dart';
 
 class ProjectService {
   ProjectService._();
@@ -14,13 +15,21 @@ class ProjectService {
   ]);
 
   void updateStatus(String id, String status) {
+    Project? updated;
     projects.value = [
       for (final p in projects.value)
         if (p.id == id)
-          Project(id: p.id, title: p.title, location: p.location, artist: p.artist, status: status, updatedAt: DateTime.now())
+          (updated = Project(id: p.id, title: p.title, location: p.location, artist: p.artist, status: status, updatedAt: DateTime.now()))
         else
           p,
     ];
+    if (updated != null) {
+      NotificationService.instance.add(
+        title: 'Project update',
+        message: '"" status changed to .',
+        type: 'project',
+      );
+    }
   }
 
   int count(String status) => projects.value.where((p) => p.status == status).length;
