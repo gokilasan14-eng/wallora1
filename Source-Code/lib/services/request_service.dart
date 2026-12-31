@@ -1,4 +1,4 @@
-﻿import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/art_request.dart';
 
@@ -37,5 +37,24 @@ class RequestService {
       createdAt: DateTime.now(),
     );
     requests.value = [request, ...requests.value];
+  }
+
+  void updateStatus(String id, String status) {
+    requests.value = [
+      for (final request in requests.value)
+        if (request.id == id)
+          ArtRequest(
+            id: request.id,
+            title: request.title,
+            description: request.description,
+            location: request.location,
+            imageNames: request.imageNames,
+            status: status,
+            submittedBy: request.submittedBy,
+            createdAt: request.createdAt,
+          )
+        else
+          request,
+    ];
   }
 }

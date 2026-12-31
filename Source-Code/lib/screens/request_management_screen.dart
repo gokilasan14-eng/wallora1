@@ -1,0 +1,194 @@
+﻿import 'package:material_ui/material_ui.dart';
+
+import '../models/art_request.dart';
+import '../models/user_role.dart';
+import '../services/request_service.dart';
+import '../services/role_service.dart';
+import '../theme/app_theme.dart';
+
+class RequestManagementScreen extends StatelessWidget {
+  const RequestManagementScreen({super.key});
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'Approved':
+        return const Color(0xFF2E9B7A);
+      case 'Completed':
+        return const Color(0xFF4FA8D8);
+      case 'Rejected':
+        return const Color(0xFFE06A6A);
+      default:
+        return const Color(0xFFF0A04B);
+    }
+  }
+
+  Color _statusBg(String status) {
+    switch (status) {
+      case 'Approved':
+        return const Color(0xFFEAF8F1);
+      case 'Completed':
+        return AppColors.blueSoft;
+      case 'Rejected':
+        return const Color(0xFFFDECEC);
+      default:
+        return const Color(0xFFFFF4E8);
+    }
+  }
+
+  Future<void> _updateStatus(BuildContext context, ArtRequest request) async {
+    final role = RoleService.instance.role.value;
+    if (!role.can(AppPermission.manageActivities) && !role.can(AppPermission.manageWalls)) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Only admins can update request status.'), behavior: SnackBarBehavior.floating));
+      return;
+    }
+
+    final statuses = ['Pending', 'Approved', 'Completed', 'Rejected'];
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(child: Container(width: 44, height: 5, decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(999)))),
+              const SizedBox(height: 20),
+              Text('Update status', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+              const SizedBox(height: 8),
+              Text(request.title, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+              const SizedBox(height: 16),
+              for (final status in statuses)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.circle, size: 14, color: _statusColor(status)),
+                  title: Text(status, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  trailing: request.status == status ? const Icon(Icons.check_rounded, color: AppColors.purple) : null,
+                  onTap: () => Navigator.of(context).pop(status),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected == null) return;
+    RequestService.instance.updateStatus(request.id, selected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Request Management')),
+      body: SafeArea(
+        child: ValueListenableBuilder<List<ArtRequest>>(
+          valueListenable: RequestService.instance.requests,
+          builder: (context, requests, _) {
+            if (requests.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(width: 72, height: 72, decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.inbox_outlined, color: AppColors.purple, size: 34)),
+                      const SizedBox(height: 16),
+                      Text('No requests yet', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      const SizedBox(height: 6),
+                      Text('Submitted art wall requests will appear here.', textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              children: [
+                Text('All submitted requests', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                const SizedBox(height: 6),
+                Text('Track the status of community art wall requests.', style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                const SizedBox(height: 20),
+                for (final request in requests) ...[
+                  _RequestCard(
+                    request: request,
+                    statusColor: _statusColor(request.status),
+                    statusBg: _statusBg(request.status),
+                    onTap: () => _updateStatus(context, request),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({required this.request, required this.statusColor, required this.statusBg, required this.onTap});
+
+  final ArtRequest request;
+  final Color statusColor;
+  final Color statusBg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: Ink(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: AppColors.line)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(width: 48, height: 48, decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.brush_rounded, color: statusColor)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(request.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      const SizedBox(height: 4),
+                      Text(request.location, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(999)),
+                  child: Text(request.status, style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(request.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted, height: 1.45)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Icon(Icons.person_outline_rounded, size: 15, color: AppColors.muted),
+                const SizedBox(width: 6),
+                Expanded(child: Text('By ${request.submittedBy}', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted))),
+                const Icon(Icons.image_outlined, size: 15, color: AppColors.purple),
+                const SizedBox(width: 4),
+                Text('${request.imageNames.length} image${request.imageNames.length == 1 ? '' : 's'}', style: theme.textTheme.bodySmall?.copyWith(color: AppColors.purple, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

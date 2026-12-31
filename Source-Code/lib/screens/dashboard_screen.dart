@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/request_service.dart';
 import '../theme/app_theme.dart';
 import 'art_request_form_screen.dart';
+import 'request_management_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -161,7 +162,7 @@ class DashboardScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text('Recent requests', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink))),
-              TextButton(onPressed: onSeeActivities, child: const Text('View all', style: TextStyle(color: AppColors.purple, fontWeight: FontWeight.w700))),
+              TextButton(onPressed: () { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RequestManagementScreen())); }, child: const Text('View all', style: TextStyle(color: AppColors.purple, fontWeight: FontWeight.w700))),
             ],
           ),
           const SizedBox(height: 8),
